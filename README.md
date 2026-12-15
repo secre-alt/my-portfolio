@@ -15,13 +15,13 @@ npm run preview
 ```
 
 ## Deploy using GitHub Pages
-1. Create a repository named `secre-alt.github.io` (or use a repository of your choice).
-2. Upload `index.html` to its root and commit it.
-3. In repository Settings → Pages, choose Deploy from a branch, then `main` and `/ (root)`.
-4. Open the URL GitHub Pages provides.
+The site deploys automatically with GitHub Actions on every push to `main`.
+1. In the repository, open Settings → Pages and set Source to **GitHub Actions**.
+2. Push to `main` (or run the "Deploy to GitHub Pages" workflow from the Actions tab).
+3. Open `https://secre-alt.github.io/my-portfolio/`.
 
 ## Customize before publishing
-- The professional portrait is embedded directly in index.html; replace the avatar image data if you want to update it.
+- The professional portrait is embedded directly in `src/portfolio.html`; replace the avatar image data if you want to update it.
 - Replace the clearly labeled illustrative project graphics with real screenshots.
 - Review the listed skills, leadership description, public contact email, project visibility and résumé before publishing.
 - The email action opens the visitor's mail app; there is no backend or booking system.
