@@ -18,130 +18,105 @@
   const time = $('#music-time');
   const duration = $('#music-duration');
 
+  // Original instrumentals by Eldren (see tools/music/compose.py)
   const tracks = [
-    { name: 'Deep Orbit', root: 55 },
-    { name: 'Earthlight', root: 65.41 },
-    { name: 'Quiet Terminal', root: 73.42 },
+    { name: 'Deep Orbit', src: 'music/deep-orbit.mp3' },
+    { name: 'Earthlight', src: 'music/earthlight.mp3' },
+    { name: 'Quiet Terminal', src: 'music/quiet-terminal.mp3' },
   ];
-  const durationSeconds = 460;
+
+  const audio = new Audio();
+  audio.preload = 'metadata';
   let trackIndex = 0;
-  let elapsed = 0;
   let playing = false;
-  let timer = null;
-  let context = null;
-  let master = null;
-  let nodes = [];
-  let output = null;
-  let previousVolume = 35;
+  let previousVolume = Number(volume.value) || 60;
 
-  const format = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  const format = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  };
 
-  function render() {
+  function renderTime() {
+    const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+    seek.max = String(Math.floor(total) || 0);
+    seek.value = String(Math.floor(audio.currentTime) || 0);
+    time.textContent = format(audio.currentTime);
+    duration.textContent = total ? format(total) : '--:--';
+  }
+
+  function updateMediaSession() {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: tracks[trackIndex].name,
+      artist: 'Eldren Dela Cruz',
+      album: 'secre.alt',
+    });
+  }
+
+  function load(index) {
+    trackIndex = (index + tracks.length) % tracks.length;
+    audio.src = tracks[trackIndex].src;
     title.textContent = tracks[trackIndex].name;
-    seek.max = String(durationSeconds);
-    seek.value = String(elapsed);
-    time.textContent = format(elapsed);
-    duration.textContent = format(durationSeconds);
+    player.removeAttribute('aria-busy');
+    renderTime();
+    updateMediaSession();
   }
 
-  function stopSound() {
-    nodes.forEach((node) => {
-      try { node.stop(); } catch {}
-    });
-    nodes = [];
-  }
-
-  function startSound() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    context ||= new AudioContextClass();
-    if (context.state === 'suspended') context.resume();
-
-    master ||= context.createGain();
-    master.gain.setTargetAtTime((Number(volume.value) / 100) * 0.55, context.currentTime, 0.08);
-    master.disconnect();
-    master.connect(context.destination);
-    stopSound();
-
-    const filter = context.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1500;
-    filter.Q.value = 1.2;
-    filter.connect(master);
-
-    [tracks[trackIndex].root * 4, tracks[trackIndex].root * 6, tracks[trackIndex].root * 8].forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = index === 0 ? 'triangle' : 'sine';
-      oscillator.frequency.value = frequency;
-      oscillator.detune.value = index === 1 ? -7 : index === 2 ? 7 : 0;
-      gain.gain.value = index === 0 ? 0.22 : 0.10;
-      oscillator.connect(gain).connect(filter);
-      oscillator.start();
-      nodes.push(oscillator);
-    });
-
-    const lfo = context.createOscillator();
-    const lfoGain = context.createGain();
-    lfo.frequency.value = 0.12;
-    lfoGain.gain.value = 180;
-    lfo.connect(lfoGain).connect(filter.frequency);
-    lfo.start();
-    nodes.push(lfo);
-  }
-
-  function startTimer() {
-    clearInterval(timer);
-    timer = setInterval(() => {
-      elapsed += 1;
-      if (elapsed >= durationSeconds) {
-        if (repeat.getAttribute('aria-pressed') === 'true') elapsed = 0;
-        else nextTrack();
-      }
-      render();
-    }, 1000);
-  }
-
-  function setPlaying(nextPlaying) {
-    playing = nextPlaying;
-    play.textContent = nextPlaying ? 'Ⅱ' : '▶';
-    play.setAttribute('aria-label', nextPlaying ? 'Pause ambient track' : 'Play ambient track');
-    toggle.setAttribute('aria-pressed', String(nextPlaying));
-    if (nextPlaying) {
-      startSound();
-      startTimer();
-    } else {
-      clearInterval(timer);
-      stopSound();
+  function start() {
+    const attempt = audio.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(() => setUi(false));
     }
+  }
+
+  function setUi(isPlaying) {
+    playing = isPlaying;
+    play.textContent = isPlaying ? 'Ⅱ' : '▶';
+    play.setAttribute('aria-label', isPlaying ? 'Pause music' : 'Play music');
+    toggle.setAttribute('aria-pressed', String(isPlaying));
+  }
+
+  function pickNext() {
+    if (shuffle.getAttribute('aria-pressed') === 'true' && tracks.length > 1) {
+      let candidate = trackIndex;
+      while (candidate === trackIndex) candidate = Math.floor(Math.random() * tracks.length);
+      return candidate;
+    }
+    return trackIndex + 1;
   }
 
   function nextTrack() {
-    if (shuffle.getAttribute('aria-pressed') === 'true') {
-      let candidate = trackIndex;
-      if (tracks.length > 1) {
-        while (candidate === trackIndex) candidate = Math.floor(Math.random() * tracks.length);
-      }
-      trackIndex = candidate;
-    } else {
-      trackIndex = (trackIndex + 1) % tracks.length;
-    }
-    elapsed = 0;
-    render();
-    if (playing) startSound();
+    const wasPlaying = playing;
+    load(pickNext());
+    if (wasPlaying) start();
   }
 
   function previousTrack() {
-    if (elapsed > 5) {
-      elapsed = 0;
-      render();
+    if (audio.currentTime > 5) {
+      audio.currentTime = 0;
       return;
     }
-    trackIndex = (trackIndex - 1 + tracks.length) % tracks.length;
-    elapsed = 0;
-    render();
-    if (playing) startSound();
+    const wasPlaying = playing;
+    load(trackIndex - 1);
+    if (wasPlaying) start();
   }
+
+  audio.addEventListener('play', () => setUi(true));
+  audio.addEventListener('pause', () => setUi(false));
+  audio.addEventListener('timeupdate', renderTime);
+  audio.addEventListener('loadedmetadata', renderTime);
+  audio.addEventListener('durationchange', renderTime);
+  audio.addEventListener('waiting', () => player.setAttribute('aria-busy', 'true'));
+  audio.addEventListener('playing', () => player.removeAttribute('aria-busy'));
+  audio.addEventListener('error', () => {
+    setUi(false);
+    title.textContent = 'Could not load track';
+  });
+  audio.addEventListener('ended', () => {
+    // Repeat uses audio.loop, so "ended" only fires when moving on.
+    load(pickNext());
+    start();
+  });
 
   toggle.addEventListener('click', () => {
     const open = player.hidden;
@@ -152,30 +127,52 @@
     player.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
   });
-  play.addEventListener('click', () => setPlaying(!playing));
+  play.addEventListener('click', () => {
+    if (audio.paused) start();
+    else audio.pause();
+  });
   next.addEventListener('click', nextTrack);
   prev.addEventListener('click', previousTrack);
   shuffle.addEventListener('click', () => shuffle.setAttribute('aria-pressed', String(shuffle.getAttribute('aria-pressed') !== 'true')));
-  repeat.addEventListener('click', () => repeat.setAttribute('aria-pressed', String(repeat.getAttribute('aria-pressed') !== 'true')));
+  repeat.addEventListener('click', () => {
+    const on = repeat.getAttribute('aria-pressed') !== 'true';
+    repeat.setAttribute('aria-pressed', String(on));
+    audio.loop = on;
+  });
   mute.addEventListener('click', () => {
     const isMuted = mute.getAttribute('aria-pressed') !== 'true';
     mute.setAttribute('aria-pressed', String(isMuted));
     if (isMuted) {
-      previousVolume = Number(volume.value);
+      previousVolume = Number(volume.value) || previousVolume;
       volume.value = '0';
     } else {
-      volume.value = String(previousVolume || 35);
+      volume.value = String(previousVolume || 60);
     }
     volume.dispatchEvent(new Event('input'));
   });
   seek.addEventListener('input', () => {
-    elapsed = Number(seek.value);
-    render();
+    audio.currentTime = Number(seek.value);
+    renderTime();
   });
   volume.addEventListener('input', () => {
-    volumeValue.textContent = `${volume.value}%`;
-    if (master && context) master.gain.setTargetAtTime((Number(volume.value) / 100) * 0.55, context.currentTime, 0.08);
+    const v = Number(volume.value);
+    volumeValue.textContent = `${v}%`;
+    audio.volume = Math.min(1, Math.max(0, v / 100));
+    mute.setAttribute('aria-pressed', String(v === 0));
   });
 
-  render();
+  if ('mediaSession' in navigator) {
+    const handlers = {
+      play: () => start(),
+      pause: () => audio.pause(),
+      nexttrack: nextTrack,
+      previoustrack: previousTrack,
+    };
+    Object.entries(handlers).forEach(([action, handler]) => {
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch {}
+    });
+  }
+
+  audio.volume = Math.min(1, Math.max(0, Number(volume.value) / 100));
+  load(0);
 })();
