@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import './portfolio.css';
-import portfolioMarkup from './portfolio.html?raw';
+import rawMarkup from './portfolio.html?raw';
 import portfolioScripts from './portfolio-scripts.js?raw';
+
+const portfolioMarkup = rawMarkup.replaceAll('__BASE__', import.meta.env.BASE_URL);
 
 function App() {
   useEffect(() => {
