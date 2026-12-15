@@ -51,3 +51,8 @@
 @media(max-width:520px){.tech-grid{grid-template-columns:repeat(3,1fr);gap:8px}}
 @media(prefers-reduced-motion:reduce){.js-reveal .reveal{opacity:1;transform:none}}
 button.btn{background:transparent}.nav-tools button.btn{background:var(--panel)}
+
+/* Transparent two-tone logo: green mark + theme-aware white mark */
+.brand-mark{position:relative;width:50px;height:50px}
+.brand-mark img{position:absolute;inset:0}
+.brand-mark .logo-w{position:absolute;inset:0;background:var(--ink);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
