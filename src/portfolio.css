@@ -56,3 +56,6 @@ button.btn{background:transparent}.nav-tools button.btn{background:var(--panel)}
 .brand-mark{position:relative;width:50px;height:50px}
 .brand-mark img{position:absolute;inset:0}
 .brand-mark .logo-w{position:absolute;inset:0;background:var(--ink);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+
+/* Brand-colour tech logos */
+.tech-ico{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tech-ico svg{width:30px;height:30px;display:block}
