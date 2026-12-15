@@ -59,3 +59,46 @@ button.btn{background:transparent}.nav-tools button.btn{background:var(--panel)}
 
 /* Brand-colour tech logos */
 .tech-ico{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tech-ico svg{width:30px;height:30px;display:block}
+
+/* Interactive terminal */
+.term-bar{gap:0}
+.term-dots{display:flex;gap:8px;margin-right:12px;flex:none}
+.dot-btn{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:#e67a72;position:relative;cursor:pointer;transition:filter .15s,transform .15s}
+.dot-btn.y{background:#e3bd66}.dot-btn.g{background:#8acc83}
+.dot-btn:before{content:'';position:absolute;inset:-9px}
+.dot-btn:hover{filter:brightness(1.2);transform:scale(1.12)}
+.dot-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.term-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.term-tabs::-webkit-scrollbar{display:none}
+.term-tab{border:0;background:transparent;color:var(--muted);font:11px var(--mono);padding:7px 10px;border-radius:6px;white-space:nowrap;min-height:30px}
+.term-tab:hover{color:var(--ink)}
+.term-tab[aria-selected=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.term-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.term-body{height:310px;overflow:auto;padding:18px 24px;scrollbar-width:thin;outline:none}
+.term-body:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.term-body .ln{opacity:0;transform:translateY(5px)}
+.term-body .ln.on{opacity:1;transform:none;transition:opacity .25s,transform .25s}
+.tl{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.tl:hover{text-decoration-color:var(--accent)}
+.term-console{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--panel));font:12px/1.7 var(--mono);padding:10px 16px;height:128px;overflow:auto;color:var(--muted);scrollbar-width:thin}
+.cl{white-space:pre-wrap;overflow-wrap:anywhere}
+.cl .prompt{color:var(--accent)}.cl.user{color:var(--ink)}.cl.err{color:#e67a72}.cl .kw{color:#bc9af7}.cl .str{color:var(--accent)}
+[data-theme=light] .cl .kw{color:#784db2}
+.term-form{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:0 16px;font:14px var(--mono)}
+.term-form:focus-within{border-top-color:var(--accent)}
+.term-form .prompt{color:var(--accent);font-weight:700}
+.term-form input{flex:1;min-width:0;height:44px;background:transparent;border:0;color:var(--ink);font:inherit;outline:none;caret-color:var(--accent)}
+.term-form input::placeholder{color:var(--muted);opacity:.7}
+.term-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-top:1px solid var(--line);scrollbar-width:none}
+.term-chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:11px var(--mono);padding:6px 11px;border-radius:40px;min-height:34px;transition:border-color .2s,color .2s}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.terminal.collapsed .term-body,.terminal.collapsed .term-console,.terminal.collapsed .term-form,.terminal.collapsed .term-chips,.terminal.collapsed .profile-mark{display:none}
+.terminal.collapsed .term-bar{border-bottom:0}
+.terminal.max .term-body{height:380px}.terminal.max .term-console{height:240px}
+.project.flash{animation:flash 1.8s ease}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent)}}
+@media(min-width:721px){.terminal{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(1.1deg);transition:transform .2s ease-out}.terminal.max{transform:none}}
+@media(max-width:720px){.term-form{font-size:16px}.term-body{height:290px;padding:16px 18px}.term-tab{padding:7px 6px;font-size:10px}.term-dots{margin-right:8px;gap:7px}}
+@media(prefers-reduced-motion:reduce){.term-body .ln{opacity:1!important;transform:none!important}}
